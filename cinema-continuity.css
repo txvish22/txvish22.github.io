@@ -1,0 +1,22 @@
+
+html.cinema-pending:before{content:"";position:fixed;inset:0;z-index:2147483000;background:var(--cinema-base,#101317);pointer-events:none}
+.cinema-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:-1}
+.cinema-lens{z-index:2147483001!important}
+.cinema-stage{display:block!important;background:transparent!important;pointer-events:auto!important;z-index:2000!important}
+.cinema-stage[hidden]{display:none!important}.cinema-stage canvas{display:block;width:100%;height:100%}
+html.cinema-active body{isolation:isolate}
+html.cinema-active .cinema-content{animation:cinema-open 1s cubic-bezier(.22,.76,.23,1) both;animation-delay:var(--entry-delay,0ms)}
+html.cinema-active .cinema-content:focus-within{animation:none;clip-path:none;transform:none}
+html[data-cinema="network-anomaly"]{--entry-from:inset(0 100% 0 0);--entry-shift:translateX(-18px)}
+html[data-cinema="file-integrity"]{--entry-from:inset(0 50% 0 50%);--entry-shift:translateY(7px)}
+html[data-cinema="windows-security"]{--entry-from:inset(0 100% 0 0);--entry-shift:translateX(-14px)}
+html[data-cinema="pc-forensics"]{--entry-from:inset(0 0 100% 0);--entry-shift:translateY(16px)}
+html[data-cinema="local-honeypot"]{--entry-from:inset(0 100% 0 0);--entry-shift:translateX(-18px)}
+html[data-cinema="lan-defender"]{--entry-from:inset(50% 0 50% 0);--entry-shift:translateY(10px)}
+html[data-cinema="lan-party"]{--entry-from:inset(100% 0 0 0);--entry-shift:translateY(20px)}
+html[data-cinema="notes"]{--entry-from:inset(0 0 0 100%);--entry-shift:translateX(24px)}
+html[data-cinema="about"]{--entry-from:inset(0 0 100% 0);--entry-shift:translateY(18px)}
+@keyframes cinema-open{from{clip-path:var(--entry-from,inset(0 100% 0 0));transform:var(--entry-shift,translateY(10px))}to{clip-path:inset(0);transform:none}}
+html.cinema-active .intro-motion{animation:none!important}
+html.cinema-active body.editorial main{background:transparent;overflow:hidden}
+@media(prefers-reduced-motion:reduce){html.cinema-pending:before{display:none}html.cinema-active .cinema-content{animation:none!important;clip-path:none!important;transform:none!important}.cinema-canvas{display:none!important}}
