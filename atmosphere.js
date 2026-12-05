@@ -9,7 +9,9 @@ const layer=document.createElement("div");
 layer.className="atmosphere";layer.setAttribute("aria-hidden","true");
 const field=document.createElement("canvas"),trail=document.createElement("canvas");
 field.className="atmosphere-field";trail.className="atmosphere-trail";
-layer.append(field,trail);document.body.prepend(layer);
+const stars=document.createElement("div");stars.className="atmosphere-stars";stars.setAttribute("aria-hidden","true");
+ for(const [x,y,period,delay] of [[76,7,13,-2.1],[38,-6,17,-7.7],[105,29,21,-10.2],[17,17,19,-14.5],[93,-8,27,-20.7]]){const star=document.createElement("i");star.className="atmosphere-meteor";star.style.setProperty("--mx",x+"%");star.style.setProperty("--my",y+"%");star.style.setProperty("--period",period+"s");star.style.setProperty("--delay",delay+"s");stars.append(star)}
+ layer.append(field,stars,trail);document.body.prepend(layer);
 const ctx=field.getContext("2d",{alpha:false}),tc=trail.getContext("2d");
 if(!ctx||!tc)return;
 const toggle=document.querySelector(".motion-toggle");
@@ -158,7 +160,7 @@ function tick(now){
 function sync(){
   if(frame)cancelAnimationFrame(frame);frame=0;previous=0;
   if(paused()||document.hidden){resetTrail()}else frame=requestAnimationFrame(tick);
-  layer.classList.toggle("motion-paused",paused());
+  layer.classList.toggle("motion-paused",paused()||document.hidden);
   toggle?.setAttribute("aria-pressed",String(paused()));
   if(toggle)toggle.title=reduced.matches?"Reduced motion is enabled":paused()?"Resume background motion":"Pause background motion";
 }

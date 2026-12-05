@@ -18,6 +18,10 @@ function kindFor(path){return path==="/devsill/"?"devsill":path==="/invisiscan/"
 function canvas(parent,cls){const el=document.createElement("canvas");el.className=cls;el.setAttribute("aria-hidden","true");parent.append(el);return el}
 function fit(el){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),d=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2400000/(w*h)));el.width=Math.round(w*d);el.height=Math.round(h*d);const c=el.getContext("2d");if(!c)throw Error("canvas unsupported");c.setTransform(d,0,0,d,0,0);return {c,w,h}}
 function draw(c,W,H,id,p,q,title="",time=0){
+ if(id==="devsill"&&q>0){
+ c.clearRect(0,0,W,H);const slide=smooth(q)*W/2;
+ for(const sign of [-1,1]){c.save();c.beginPath();const edge=sign<0?W/2-slide:W/2+slide;c.rect(sign<0?0:edge,0,Math.max(0,W/2-slide),H);c.clip();c.translate(sign*slide,0);draw(c,W,H,id,1,0,title,1.6);c.restore()}return;
+ }
  const [bg,A,label]=config[id],ink="#f4f2ed",S=Math.min(W/1000,H/620),w=W/S,h=H/S,X=w/2,Y=h/2,Q=smooth(q),D=mix(1,.19,Q);
  c.clearRect(0,0,W,H);c.save();c.scale(S,S);
  function fill(color,alpha=1){c.globalAlpha=alpha;c.fillStyle=color;c.fillRect(0,0,w,h);c.globalAlpha=1}
@@ -92,7 +96,7 @@ function draw(c,W,H,id,p,q,title="",time=0){
 
  case "devsill":{
  const boot=phase(p,0,.24),type=phase(p,.19,.48),select=phase(p,.45,.62),format=phase(p,.60,.91);
- const panelW=Math.min(w-50,920),panelH=Math.min(h-65,490),px=X-panelW/2,py=Y-panelH/2+mix(32,0,boot),rail=54,side=Math.min(195,panelW*.24),ex=px+rail+side;
+ const expand=phase(p,.73,1),panelW=mix(Math.min(w-50,840),w,expand),panelH=mix(Math.min(h-65,490),h,expand),px=X-panelW/2,py=Y-panelH/2+mix(32,0,boot),rail=54,side=Math.min(210,panelW*.24),ex=px+rail+side;
  // Build a workspace, type a real command, then format a sample document.
  rect(px,py,panelW,panelH,"#0e151f","#455a69",12,boot);
  rect(px,py,panelW,36,"#1d2936",null,8,boot);
@@ -139,7 +143,7 @@ function outgoing(curtain,link,id,done){
  curtain.className="curtain cinema-stage";curtain.hidden=false;
  const el=canvas(curtain,""),f=fit(el),r=link.getBoundingClientRect(),x=Math.max(0,Math.min(f.w,r.left+r.width/2)),y=Math.max(0,Math.min(f.h,r.top+r.height/2));
  const anim=curtain.animate([{clipPath:"circle(0px at "+x+"px "+y+"px)"},{clipPath:"circle("+hypot(f.w,f.h)+"px at "+x+"px "+y+"px)"}],{duration:280,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
- let start=null,raf=0,finished=false,timer=0;const duration=id==="scan"?1550:id==="notes"?1800:id==="devsill"?1650:1450;
+ let start=null,raf=0,finished=false,timer=0;const duration=id==="scan"?1550:id==="notes"?1800:id==="devsill"?1950:1450;
  function finish(){if(finished)return;finished=true;clearTimeout(timer);cancelAnimationFrame(raf);try{sessionStorage.removeItem("txvish-project-transition");sessionStorage.setItem(KEY,JSON.stringify({id,path,title,at:Date.now()}))}catch{}done()}
  cleanup=()=>{finished=true;clearTimeout(timer);cancelAnimationFrame(raf);anim.cancel()};
  function step(now){if(finished)return;if(start===null)start=now;const p=clamp((now-start)/duration);try{draw(f.c,f.w,f.h,id,p,0,title,1.6*p)}catch{finish();return}if(p===1)finish();else raf=requestAnimationFrame(step)}
@@ -151,7 +155,7 @@ function arrival(){
  if(reduce.matches){clear();return}
  const id=m.id;root.dataset.cinema=id;const el=canvas(document.body,"cinema-canvas"+((id==="scan"||id==="devsill")?" cinema-lens":""));let f=fit(el),start=null,raf=0,finished=false,last=0,clock=1.6,previous=0;
  const blocks=(id==="scan"||id==="devsill")?[]:Array.from(document.querySelectorAll(id==="notes"?"header, main article > *, footer":"header, .hero > *, .stats, main .section, footer")).filter(x=>x.getBoundingClientRect().top<innerHeight+150);
- const duration=1300;
+ const duration=id==="devsill"?920:1300;
  for(let i=0;i<blocks.length;i++){blocks[i].classList.add("cinema-content");blocks[i].style.setProperty("--entry-delay",Math.min(260,70*i)+"ms")}
  draw(f.c,f.w,f.h,id,1,0,m.title,1.6);root.classList.add("cinema-active");clear();
  function finalize(){if(finished)return;finished=true;root.classList.remove("cinema-active");for(const e of blocks){e.classList.remove("cinema-content");e.style.removeProperty("--entry-delay")}if(id==="scan"||id==="notes"||id==="devsill")el.remove();else draw(f.c,f.w,f.h,id,1,1,m.title,clock)}

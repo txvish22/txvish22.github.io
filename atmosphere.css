@@ -42,3 +42,13 @@ body.editorial{background:#101114;color:#f1eee9}body.editorial a{color:#ffc49f}b
 @media(prefers-reduced-motion:reduce){.atmosphere-trail{display:none}html{scroll-behavior:auto}[data-reveal].before-reveal{opacity:1;transform:none}}
 
 @media(pointer:coarse){.atmosphere-trail{display:none}}
+
+.atmosphere-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;mix-blend-mode:screen}
+.atmosphere-trail{z-index:2}
+.atmosphere-meteor{position:absolute;top:var(--my);left:var(--mx);width:0;height:0;opacity:0;animation:meteor-flight var(--period) linear var(--delay) infinite;will-change:transform,opacity}
+.atmosphere-meteor:before{content:"";position:absolute;top:0;left:0;width:clamp(95px,17vw,260px);height:2px;transform-origin:0 50%;transform:rotate(-32deg);background:linear-gradient(90deg,#fff2cf 0,#ffb069 4%,#f67427a8 22%,#e74a132e 69%,transparent 100%);border-radius:50%;box-shadow:0 0 9px #ff7b3840}
+.atmosphere-meteor:after{content:"";position:absolute;top:-2px;left:-2px;width:5px;height:5px;border-radius:50%;background:#ffe0b0;box-shadow:0 0 7px 2px #ff9e54a8,0 0 24px 7px #ff571b35}
+@keyframes meteor-flight{0%{transform:translate3d(12vw,-7.5vw,0);opacity:0}1.5%{opacity:.8}11%{opacity:.72}17%{transform:translate3d(-65vw,40.6vw,0);opacity:0}100%{transform:translate3d(-65vw,40.6vw,0);opacity:0}}
+.atmosphere.motion-paused .atmosphere-meteor{animation-play-state:paused;visibility:hidden}
+@media(max-width:600px){.atmosphere-meteor:nth-child(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){.atmosphere-stars{display:none!important}}
