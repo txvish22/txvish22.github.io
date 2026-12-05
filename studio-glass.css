@@ -1,0 +1,45 @@
+
+/* Liquid ink / refractive hardware edition. */
+body.portfolio{--gold:#ffd500;--gold2:#ffec78}
+body.portfolio .studio-hero{background:#ffd500;height:max(760px,100svh)}
+.studio-hero-grid{background:radial-gradient(ellipse at 50% 50%,#ffdf24,transparent 75%)}
+#studio-liquid{opacity:.14}
+body.portfolio .studio-hero h1{font-size:clamp(80px,23vw,440px);top:clamp(110px,17vh,200px);z-index:1}
+.hero-machine-link{width:clamp(280px,32vw,480px);top:43%;transform:translate(-50%,-32%);z-index:4}
+.hero-machine-link.is-warping .hero-machine{filter:url(#studio-warp)}
+.machine-side{background:linear-gradient(90deg,#080909,#b7ae83 12%,#25251d 25%,#b9b595 45%,#090d0e 62%,#aaa27a 89%,#20211a);border:2px solid #fff3b5}
+.machine-face{background:linear-gradient(125deg,#d2bc75,#2d2c22 7%,#131715 18%,#484c42 28%,#212722 55%,#171a18 76%,#a19a7e 96%);border:2px solid #efdfb4;box-shadow:inset 0 0 0 2px #060909,inset 0 0 0 5px #aea582,inset 0 0 0 8px #0a0b0c,inset 0 0 22px #fff3,0 30px 55px #59430866}
+.machine-face:after{background:linear-gradient(124deg,transparent 9%,#f6ffff40 13%,#d5f5ff15 24%,transparent 35%,transparent 61%,#68ffe32a 66%,#fc85dc30 68%,#fff6be38 70%,transparent 76%,#ffffff20 95%);mix-blend-mode:screen}
+.machine-bezel{background:linear-gradient(125deg,#171a1c,#c7c4b7 13%,#f4f2df 22%,#777972 46%,#f9f4df 72%,#74766c 96%);border:2px solid #ddd9c6;padding:10px;box-shadow:0 2px 8px #000,inset 0 0 0 2px #151818}
+.machine-screen{position:relative;aspect-ratio:1.35;background:#030506;border:2px solid #151818}
+.machine-screen-top,.machine-screen-body,.machine-screen-bottom{opacity:.10}
+.machine-live{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.machine-scanline{z-index:3;opacity:.55}
+.machine-label,.machine-bottom{color:#ddd9bb;text-shadow:0 1px #000}
+.machine-board{background:#222921;border-color:#898164}
+.machine-board>svg{filter:saturate(.5) contrast(1.25)}
+.board-components{position:absolute;inset:0;pointer-events:none}
+.board-components i{position:absolute;display:block;background:linear-gradient(125deg,#b8aa7c,#242d24 26%,#151b19 70%,#72775f);border:1px solid #b0a47855;box-shadow:2px 2px #000b;transform:rotate(var(--r))}
+.machine-dpad{z-index:2;background:linear-gradient(135deg,#e4e2d9,#a5a79e 45%,#333b36 83%);border-color:#f6f5e6}
+.machine-dpad i{background:linear-gradient(135deg,#e9e7dc,#a5a79e 65%,#747d71)}
+.machine-buttons{z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:34%;right:5%;background:linear-gradient(135deg,#e5e4d8,#6d746c 65%,#b1b4a7);border:2px solid #e9e8df}
+.machine-buttons i{width:100%;font-size:0;background:radial-gradient(circle at 35% 25%,#c8cac2,#848b83 40%,#2f3833 80%,#0d1110);border:2px solid #e0e1d8}
+.machine-chip{z-index:1}
+.machine-caption{top:auto;bottom:66px}
+.studio-ink{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none;mix-blend-mode:difference}
+body.portfolio .atmosphere-trail{display:none!important}
+body.portfolio .projects .project,.portfolio .lab-card{transition:background .65s cubic-bezier(.2,.9,.25,1)}
+body.portfolio .projects .devsill-card:hover{background:#b9ff93}
+body.portfolio .projects .scan-card:hover{background:#ff6b00}
+body.portfolio .projects .pixel-card:hover{background:#c9b6f4}
+body.portfolio .lab-card:nth-child(3n+1):hover{background:#ff7900}
+body.portfolio .lab-card:nth-child(3n+2):hover{background:#b8ff90}
+body.portfolio .lab-card:nth-child(3n):hover{background:#c3b6ff}
+.instrument-face{background:linear-gradient(130deg,#e1c98b,var(--case) 9%,#151a18 19%,var(--metal) 25%,#2d332e 42%,var(--metal) 76%,#d8c48b 92%,#292b22);border:2px solid #fff0b9;box-shadow:inset 0 0 0 2px #0a0e0e,inset 0 0 0 4px #b8aa7a,inset 0 0 12px #0006}
+.instrument-display{border:3px solid #cacaba;box-shadow:0 0 0 2px #141816,inset 0 0 18px #000}
+.instrument-head{color:#efe6bc;text-shadow:0 1px #000}
+body.portfolio .instrument-devsill .devsill-workbench{transform:scale(var(--bench-scale,.6));width:465px}
+.studio-filter-bank{position:absolute;pointer-events:none}
+@media(max-width:760px){body.portfolio .studio-hero h1{font-size:24vw;top:120px}.hero-machine-link{width:clamp(228px,43vw,330px);top:36%;transform:translate(-50%,-18%)}.machine-bezel{padding:6px}.machine-screen{aspect-ratio:1.45}.machine-buttons{gap:3px;padding:4px}.studio-ink{display:none}}
+@media(max-width:470px){body.portfolio .studio-hero{min-height:740px;height:740px}.hero-machine-link{width:238px;top:34%}.machine-face{padding:10px}.machine-caption{display:none}}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){.studio-ink{display:none}.hero-machine-link.is-warping .hero-machine{filter:none}}
