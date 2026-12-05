@@ -1,5 +1,9 @@
 
 /* Shared portfolio edition, with project-specific accents and preserved content. */
+.studio-back-row{box-sizing:border-box;width:100%;max-width:1480px;margin-inline:auto;padding:clamp(10px,2vw,22px) clamp(20px,5vw,80px) 0}
+.studio-back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:99px;color:#171711;font:700 13px/1.25 Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.studio-back:hover{background:#171711;color:#fff}
+.studio-back:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .device-handoff{position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;isolation:isolate;color:#161711}
 .device-handoff-fill{position:absolute;inset:-18%;background:var(--handoff-color);clip-path:ellipse(0% 0% at 52% 56%);animation:handoff-fill 650ms cubic-bezier(.23,.79,.26,1) both}
 .device-handoff-type{position:absolute;top:50%;left:50%;width:max-content;font:900 clamp(65px,17vw,260px)/.84 Arial,sans-serif;letter-spacing:-.095em;text-transform:uppercase;transform:translate(-44%,-50%);opacity:0;animation:handoff-type 520ms 100ms cubic-bezier(.23,.79,.26,1) both}

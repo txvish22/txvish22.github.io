@@ -2,6 +2,24 @@
 "use strict";
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const home=document.body.classList.contains("portfolio");
+const section=location.pathname.split("/")[1];
+if(!home){
+ const destinations={projects:"#lab",writing:"#writing",devsill:"#work",invisiscan:"#work",pixel:"#work"};
+ const labels={projects:"Project lab",writing:"Notes"};
+ const back=document.createElement("a");
+ back.className="studio-back";
+ back.href="/"+(destinations[section]||"");
+ back.textContent="← Back to "+(labels[section]||"portfolio");
+ const header=document.querySelector("header");
+ const unbuiltExit=section==="unbuilt"&&header?.querySelector('nav a[href="/"]');
+ if(unbuiltExit)unbuiltExit.replaceWith(back);
+ else if(header){
+  const row=document.createElement("div");
+  row.className="studio-back-row";
+  row.append(back);
+  header.after(row);
+ }
+}
 const key="portfolio-device-handoff";
 const names={about:"About",devsill:"Devsill",pixel:"Pixel",invisiscan:"InvisiScan",unbuilt:"Unbuilt"};
 const colors={about:"#ffd500",devsill:"#b9ff93",pixel:"#d0baff",invisiscan:"#b9ff93",unbuilt:"#ffd500",projects:"#ff7b26",writing:"#f3ecda"};
