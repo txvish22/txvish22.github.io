@@ -40,14 +40,14 @@ function draw(c,W,H,id,p,q,title="",time=0){
  for(let i=0;i<4;i++){const y=Y-77+i*50;text("0"+(i+1),X-313,y,18,fg,"left",.55);if(i===2){text("password =",X-256,y,23,fg);rect(tx-102,y-19,204,38,inv?"#bdd8b6":"#294b2d",null,5);text("[REDACTED]",tx,y,25,ac,"center")}else text(rows[i],X-256,y,23,fg)}
  text("Illustrative code / no real credentials",X-313,Y+162,13,fg)
  }
- function lens(x,y,r,z,inv){
- c.save();clip(x,y,r);c.translate(x,y);c.rotate(inv*PI);c.scale(z,z);c.translate(-tx,-ty);editor(inv>.52);c.restore();
+ function lens(x,y,r,z,inv,focusX=tx,focusY=ty){
+ c.save();clip(x,y,r);c.translate(x,y);c.rotate(inv*PI);c.scale(z,z);c.translate(-focusX,-focusY);editor(inv>.52);c.restore();
  const g=c.createRadialGradient(x-r*.35,y-r*.38,0,x,y,r);g.addColorStop(0,"#ffffff30");g.addColorStop(.45,"#ffffff03");g.addColorStop(.86,"#a6ebc313");g.addColorStop(1,"#17392745");
  c.save();clip(x,y,r);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.strokeStyle="#ffffffb0";c.lineWidth=Math.max(1,r*.019);c.beginPath();c.arc(x,y,r*.9,3.8,5.03);c.stroke();c.restore();
  circle(x,y,r,null,"#9eb9a6",Math.max(3,r*.052));circle(x,y,r*.969,null,"#e1eee5",Math.max(1,r*.012));
  c.save();c.translate(x,y);c.rotate(.78);const m=c.createLinearGradient(0,-r*.10,0,r*.10);m.addColorStop(0,"#d8e4dd");m.addColorStop(.4,"#81968a");m.addColorStop(.7,"#3d5146");m.addColorStop(1,"#adbbb1");rect(r*.9,-r*.105,r*.97,r*.21,m,"#9cb0a2",r*.07);c.restore()
  }
- if(q===0){editor();const v=phase(p,0,.48),z=phase(p,.35,1);lens(mix(X-230,tx,v),mix(Y+105,ty,v),mix(93,full,z),mix(1.65,Math.max(5,full/70),z),phase(p,.64,.93))}
+ if(q===0){editor();const v=phase(p,0,.48),z=phase(p,.35,1),lx=mix(X-230,tx,v),ly=mix(Y+105,ty,v);lens(lx,ly,mix(93,full,z),mix(1.65,Math.max(5,full/70),z),phase(p,.64,.93),lx,ly)}
  else{const pull=phase(q,0,.78),exit=phase(q,.64,1);lens(mix(tx,w+220,exit),mix(ty,Y+70,pull),mix(full,75,pull),mix(Math.max(5,full/70),1.65,pull),1-phase(q,.13,.65))}
  break}
  case "network-anomaly":{
@@ -120,7 +120,7 @@ function arrival(){
  function finalize(){if(finished)return;finished=true;root.classList.remove("cinema-active");for(const e of blocks){e.classList.remove("cinema-content");e.style.removeProperty("--entry-delay")}if(id==="scan"||id==="notes")el.remove();else draw(f.c,f.w,f.h,id,1,1,m.title,clock)}
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;finalize();el.remove();clear()}
  function step(now){raf=0;if(reduce.matches){stop();return}if(document.hidden){finalize();return}if(start===null)start=now;const q=clamp((now-start)/duration);
- if(!finished){try{draw(f.c,f.w,f.h,id,1,q,m.title,1.6+(now-start)/1000)}catch{stop();return}if(q===1)finalize()}
+ if(!finished){clock=1.6+(now-start)/1000;try{draw(f.c,f.w,f.h,id,1,q,m.title,clock)}catch{stop();return}if(q===1)finalize()}
  if(!finished){raf=requestAnimationFrame(step);return}
  if(id==="network-anomaly"){if(!previous)previous=now;const dt=Math.min(100,now-previous);previous=now;if(!document.querySelector(".atmosphere.motion-paused"))clock+=dt/1000;if(now-last>40){draw(f.c,f.w,f.h,id,1,1,m.title,clock);last=now}raf=requestAnimationFrame(step)}
  }
