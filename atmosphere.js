@@ -1,43 +1,182 @@
-
-(()=>{"use strict";
-const reduced=matchMedia("(prefers-reduced-motion: reduce)"),fine=matchMedia("(pointer: fine)");let paused=reduced.matches,frame=0,last=0,lastField=0,points=[],mouse=null,fieldData=null,fw=0,fh=0,w=0,h=0,dpr=1;
-const layer=document.createElement("div");layer.className="atmosphere";layer.setAttribute("aria-hidden","true");
-const field=document.createElement("canvas"),trail=document.createElement("canvas");field.className="atmosphere-field";trail.className="atmosphere-trail";layer.append(field,trail);document.body.prepend(layer);
-const ctx=field.getContext("2d",{alpha:false}),tc=trail.getContext("2d");if(!ctx||!tc)return;
-const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));const exp=Math.exp;const sin=Math.sin;const cos=Math.cos;
-function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);const step=Math.max(5,Math.ceil(Math.sqrt(w*h/42000)));fw=Math.max(1,Math.ceil(w/step));fh=Math.max(1,Math.ceil(h/step));field.width=fw;field.height=fh;fieldData=ctx.createImageData(fw,fh);trail.width=Math.round(w*dpr);trail.height=Math.round(h*dpr);tc.setTransform(dpr,0,0,dpr,0,0);points=[];mouse=null;paintField(performance.now());lastField=0}
-function paintField(now){const t=now*.00015,arr=fieldData.data,aspect=w/Math.max(h,1);let i=0;
-for(let x=0;x<fw;x++){const u=x/fw;
-const fold=.43+.15*sin(u*5.7+t*1.15)+.055*sin(u*11.5-t*.67);
-const fold2=.66+.19*cos(u*5.1+t*.8)+.047*sin(u*16+t);
-const sweep=.29+.11*cos(u*4.2-t*.75),amp=exp(-((u-.49-.11*sin(t*.7))**2)/.11);
-for(let y=0;y<fh;y++){const v=y/fh;const ridge=fold-v,ridge2=fold2-v;
-const blue=exp(-((v-sweep)**2)/.048)*(.45+.35*sin(u*3.4+t*.8)**2);
-const broad=exp(-(ridge*ridge)/.035)*amp;
-const filament=exp(-((ridge+.021*sin(u*13+t))**2)/.0019)*amp;
-const ember=exp(-(ridge2*ridge2)/.006)*exp(-((u-.66)**2)/.055);
-const grain=.9+.10*sin(x*1.71+y*2.29);
-const vignette=clamp(1-((u-.5)**2*.8+(v-.39)**2*.5),.2,1);
-i=(y*fw+x)*4;
-arr[i]=Math.min(255,(15+36*blue+123*broad+110*filament+56*ember)*grain*vignette);
-arr[i+1]=Math.min(255,(17+66*blue+53*broad+65*filament+24*ember)*grain*vignette);
-arr[i+2]=Math.min(255,(23+139*blue+37*broad+34*filament+34*ember)*grain*vignette);arr[i+3]=255;
-}}
-ctx.putImageData(fieldData,0,0)}
-function paintTrail(now){tc.clearRect(0,0,w,h);if(!fine.matches||paused||!mouse)return;points=points.filter(p=>now-p.at<1050);if(points.length<2)return;
-tc.lineCap="round";tc.lineJoin="round";tc.globalCompositeOperation="lighter";
-for(let k=1;k<points.length;k++){const a=points[k-1],b=points[k],life=clamp(1-(now-b.at)/1050),velocity=Math.min(1,Math.hypot(b.x-a.x,b.y-a.y)/22),width=(13+30*velocity)*life;const dx=b.x-a.x,dy=b.y-a.y,dist=Math.max(1,Math.hypot(dx,dy));const flutter=sin(k*.45+now*.003)*12*(1-life);const bx=b.x-dy/dist*flutter,by=b.y+dx/dist*flutter;
-if(dist>140)continue;
-for(const [mult,color,opacity] of [[4.1,"255,69,12",.055],[2.15,"255,105,27",.10],[.85,"255,145,58",.24],[.20,"255,208,137",.28]]){tc.strokeStyle="rgba("+color+","+(opacity*life*life)+")";tc.lineWidth=Math.max(.6,width*mult);tc.beginPath();tc.moveTo(a.x,a.y);tc.quadraticCurveTo((a.x+bx)/2,(a.y+by)/2,bx,by);tc.stroke()}
-}
-tc.globalCompositeOperation="source-over";
-}
-function tick(now){frame=0;if(paused||document.hidden)return;if(now-lastField>40){paintField(now);lastField=now}if(now-last>16){paintTrail(now);last=now}frame=requestAnimationFrame(tick)}
-function sync(){if(frame){cancelAnimationFrame(frame);frame=0}if(paused||document.hidden){points=[];mouse=null;tc.clearRect(0,0,w,h);paintField(0)}else{frame=requestAnimationFrame(tick)}toggle?.setAttribute("aria-pressed",String(paused));if(toggle)toggle.title=paused?"Resume background motion":"Pause background motion"}
+/* Continuous atmospheric flow and a spring-driven tapered ribbon. */
+(()=>{
+"use strict";
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const fine=matchMedia("(pointer: fine)");
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const {sin,cos,exp,hypot,PI}=Math;
+const layer=document.createElement("div");
+layer.className="atmosphere";layer.setAttribute("aria-hidden","true");
+const field=document.createElement("canvas"),trail=document.createElement("canvas");
+field.className="atmosphere-field";trail.className="atmosphere-trail";
+layer.append(field,trail);document.body.prepend(layer);
+const ctx=field.getContext("2d",{alpha:false}),tc=trail.getContext("2d");
+if(!ctx||!tc)return;
 const toggle=document.querySelector(".motion-toggle");
-toggle?.addEventListener("click",()=>{paused=!paused;sync()});reduced.addEventListener?.("change",e=>{paused=e.matches;sync()});
-addEventListener("pointermove",e=>{if(paused||!fine.matches||e.pointerType==="touch")return;const now=performance.now();if(mouse&&Math.hypot(e.clientX-mouse.x,e.clientY-mouse.y)>150)points=[];if(mouse&&Math.hypot(e.clientX-mouse.x,e.clientY-mouse.y)<2)return;mouse={x:e.clientX,y:e.clientY,at:now};points.push(mouse);if(points.length>65)points.shift()},{passive:true});
-addEventListener("resize",resize,{passive:true});document.addEventListener("visibilitychange",sync);addEventListener("pagehide",()=>{if(frame)cancelAnimationFrame(frame);frame=0});addEventListener("pageshow",()=>{points=[];mouse=null;sync()});
+const COUNT=36;
+let w=1,h=1,fw=1,fh=1,dpr=1,pixels;
+let userPaused=false,frame=0,previous=0,lastField=-1,clock=0,painted=false;
+let target=null,nodes=[],energy=0,lastMove=-Infinity,vx=0,vy=0;
+const paused=()=>userPaused||reduced.matches;
+function resetTrail(){target=null;nodes=[];energy=0;vx=vy=0;lastMove=-Infinity;tc.clearRect(0,0,w,h);painted=false}
+function resize(){
+  w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);
+  const step=Math.max(6,Math.sqrt(w*h/26000));
+  fw=Math.max(1,Math.ceil(w/step));fh=Math.max(1,Math.ceil(h/step));
+  field.width=fw;field.height=fh;pixels=ctx.createImageData(fw,fh);
+  dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(2000000/(w*h)));
+  trail.width=Math.max(1,Math.round(w*dpr));trail.height=Math.max(1,Math.round(h*dpr));
+  tc.setTransform(dpr,0,0,dpr,0,0);
+  resetTrail();paintField(clock);lastField=clock;
+}
+// Fixed-size low-resolution color field. CSS supplies the fine stationary dot lattice.
+// Traveling ridges continually change phase, position, width and color.
+function paintField(seconds){
+  const t=seconds*.44,arr=pixels.data;
+  for(let x=0;x<fw;x++){
+    const u=x/Math.max(1,fw-1);
+    const crest=.43+.21*sin(u*5.9-t)+.075*sin(u*10.7+t*.67);
+    const lower=.70+.17*sin(u*7.4+t*.62)+.06*cos(u*13-t*.82);
+    const upper=.22+.16*cos(u*5.4+t*.57);
+    const warmCenter=.54+.24*sin(t*.48);
+    const amp=.46+.54*exp(-((u-warmCenter)**2)/.115);
+    const blueAmp=.55+.45*sin(u*2.9+t*.45)**2;
+    const twist=.024*sin(u*14-t*1.3);
+    for(let y=0;y<fh;y++){
+      const v=y/Math.max(1,fh-1);
+      const a=v-crest,b=v-lower,c=v-upper;
+      const broad=exp(-a*a/.029)*amp;
+      const ribbon=exp(-((a+twist)**2)/.0016)*amp;
+      const blue=exp(-c*c/.053)*blueAmp;
+      const ember=exp(-b*b/.012)*(.38+.62*cos(u*2.6-t*.5)**2);
+      const shade=.68+.32*exp(-((u-.51)**2+(v-.44)**2)/.32);
+      const i=(y*fw+x)*4;
+      arr[i]=(7+107*broad+111*ribbon+27*blue+50*ember)*shade;
+      arr[i+1]=(8+42*broad+47*ribbon+55*blue+19*ember)*shade;
+      arr[i+2]=(13+28*broad+23*ribbon+123*blue+32*ember)*shade;
+      arr[i+3]=255;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+}
+// Exact critically damped spring: no overshoot, frame-rate-independent settling.
+function spring(position,velocity,goal,dt,omega){
+  const delta=position-goal,k=velocity+omega*delta,d=exp(-omega*dt);
+  return [goal+(delta+k*dt)*d,(velocity-omega*k*dt)*d];
+}
+function updateTrail(dt,now){
+  if(!target||!fine.matches)return;
+  const lead=nodes[0];
+  [lead.x,vx]=spring(lead.x,vx,target.x,dt,19);
+  [lead.y,vy]=spring(lead.y,vy,target.y,dt,19);
+  // Prevent an extremely fast input jump from generating a long teleporting streak.
+  const follow=1-exp(-dt*48);
+  for(let i=1;i<COUNT;i++){
+    const a=nodes[i-1],b=nodes[i],dx=a.x-b.x,dy=a.y-b.y;
+    const length=hypot(dx,dy),maxGap=20;
+    if(length>maxGap){b.x=a.x-dx/length*maxGap;b.y=a.y-dy/length*maxGap}
+    b.x+=(a.x-b.x)*follow;b.y+=(a.y-b.y)*follow;
+  }
+  const speed=hypot(vx,vy);
+  const wanted=now-lastMove<110?clamp(speed/240):0;
+  energy+=(wanted-energy)*(1-exp(-dt*(wanted>energy?13:4.8)));
+}
+function sample(){
+  // Catmull-Rom curve through the follower chain; three samples per segment.
+  const out=[];
+  for(let i=0;i<nodes.length-1;i++){
+    const a=nodes[Math.max(0,i-1)],b=nodes[i],c=nodes[i+1],d=nodes[Math.min(nodes.length-1,i+2)];
+    for(let j=0;j<3;j++){
+      const t=j/3,t2=t*t,t3=t2*t;
+      const interp=k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3);
+      const p={x:interp("x"),y:interp("y"),u:(i+t)/(COUNT-1)};
+      if(!out.length||hypot(p.x-out[out.length-1].x,p.y-out[out.length-1].y)>.22)out.push(p);
+    }
+  }
+  out.push({...nodes[nodes.length-1],u:1});
+  return out;
+}
+function ribbon(curve,width,color,alpha){
+  const left=[],right=[];
+  for(let i=0;i<curve.length;i++){
+    const p=curve[i],a=curve[Math.max(0,i-2)],b=curve[Math.min(curve.length-1,i+2)];
+    const dx=b.x-a.x,dy=b.y-a.y,len=hypot(dx,dy)||1;
+    // Rounded, pointed head and a long feathered tail, with no per-segment caps.
+    const taper=Math.pow(Math.max(0,1-p.u),1.35)*Math.min(1,Math.sqrt(p.u/.075));
+    const r=width*taper*.5;
+    left.push([p.x-dy/len*r,p.y+dx/len*r]);
+    right.push([p.x+dy/len*r,p.y-dx/len*r]);
+  }
+  if(left.length<3)return;
+  const outline=left.concat(right.reverse());
+  tc.beginPath();
+  const first=outline[0],end=outline[outline.length-1];
+  tc.moveTo((first[0]+end[0])*.5,(first[1]+end[1])*.5);
+  for(let i=0;i<outline.length;i++){
+    const p=outline[i],q=outline[(i+1)%outline.length];
+    tc.quadraticCurveTo(p[0],p[1],(p[0]+q[0])*.5,(p[1]+q[1])*.5);
+  }
+  tc.closePath();
+  tc.globalAlpha=alpha;
+  tc.fillStyle=color;
+  tc.fill();
+}
+function paintTrail(){
+  if(painted){tc.clearRect(0,0,w,h);painted=false}
+  if(!target||!fine.matches||energy<.008||nodes.length!==COUNT)return;
+  const curve=sample();
+  if(curve.length<4)return;
+  const tail=nodes[COUNT-1],lead=nodes[0];
+  let length=0;
+  for(let i=1;i<curve.length;i++)length+=hypot(curve[i].x-curve[i-1].x,curve[i].y-curve[i-1].y);
+  if(length<5)return;
+  const glow=clamp(length/70)*Math.pow(energy,.75),width=12+20*energy;
+  tc.globalCompositeOperation="source-over";
+  // Each pass is ONE filled spline, not a chain of overlapping luminous circles.
+  // A single soft shadow creates diffusion without hundreds of blur operations.
+  tc.shadowColor="rgba(255,82,15,.44)";tc.shadowBlur=22*dpr;
+  ribbon(curve,width*2.3,"#e44a10",glow*.16);
+  tc.shadowBlur=0;
+  ribbon(curve,width*1.45,"#ff722b",glow*.23);
+  ribbon(curve,width*.78,"#ff984d",glow*.48);
+  const gradient=tc.createLinearGradient(tail.x,tail.y,lead.x+0.01,lead.y+0.01);
+  gradient.addColorStop(0,"rgba(255,119,36,0.08)");
+  gradient.addColorStop(.5,"rgba(255,162,76,0.8)");
+  gradient.addColorStop(1,"rgba(255,214,155,0.94)");
+  ribbon(curve,width*.32,gradient,glow*.72);
+  tc.globalAlpha=1;painted=true;
+}
+function tick(now){
+  frame=0;if(paused()||document.hidden)return;
+  const dt=previous?Math.min(.05,Math.max(.001,(now-previous)/1000)):1/60;
+  previous=now;clock+=dt;
+  // 25 Hz atmospheric color field, interpolated motion; pointer at display refresh.
+  if(clock-lastField>=.039){paintField(clock);lastField=clock}
+  updateTrail(dt,now);paintTrail();
+  frame=requestAnimationFrame(tick);
+}
+function sync(){
+  if(frame)cancelAnimationFrame(frame);frame=0;previous=0;
+  if(paused()||document.hidden){resetTrail()}else frame=requestAnimationFrame(tick);
+  layer.classList.toggle("motion-paused",paused());
+  toggle?.setAttribute("aria-pressed",String(paused()));
+  if(toggle)toggle.title=reduced.matches?"Reduced motion is enabled":paused()?"Resume background motion":"Pause background motion";
+}
+toggle?.addEventListener("click",()=>{userPaused=!userPaused;sync()});
+reduced.addEventListener?.("change",sync);
+fine.addEventListener?.("change",resetTrail);
+addEventListener("pointermove",e=>{
+  if(paused()||!fine.matches||e.pointerType==="touch")return;
+  const p={x:e.clientX,y:e.clientY};
+  if(!target){nodes=Array.from({length:COUNT},()=>({...p}));vx=vy=0}
+  target=p;lastMove=performance.now();
+},{passive:true});
+addEventListener("pointerout",e=>{if(!e.relatedTarget)lastMove=-Infinity},{passive:true});
+addEventListener("blur",()=>{lastMove=-Infinity});
+addEventListener("resize",resize,{passive:true});
+document.addEventListener("visibilitychange",sync);
+addEventListener("pagehide",()=>{if(frame)cancelAnimationFrame(frame);frame=0;resetTrail()});
+addEventListener("pageshow",sync);
 resize();sync();
 if(!reduced.matches&&"IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.remove("before-reveal");observer.unobserve(e.target)}},{threshold:.08});document.querySelectorAll("body.portfolio .section,body.portfolio .profile-strip,body.profile .section").forEach(el=>{if(el.getBoundingClientRect().top>innerHeight+60){el.dataset.reveal="";el.classList.add("before-reveal");observer.observe(el)}});addEventListener("pageshow",e=>{if(e.persisted)document.querySelectorAll(".before-reveal").forEach(el=>el.classList.remove("before-reveal"))})}
 })();
