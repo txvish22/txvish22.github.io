@@ -25,5 +25,30 @@ try{
  }
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
  await page.goto(base);await page.keyboard.type('unbuilt');await page.waitForURL('**/unbuilt/');assert.equal(await page.locator('h1').textContent(),'UNBUILT');
+
+ const navigation=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ const navErrors=[];navigation.on('pageerror',e=>navErrors.push(String(e)));
+ // Serve a stand-in destination on the same origin; exercise actual portfolio click and browser Back.
+ await navigation.route(base+'invisiscan/',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Project navigation fixture</title><a href="/?edition=glass-20261205">Back to portfolio</a>'}));
+ await navigation.goto(base);
+ await navigation.locator('.studio-ink').waitFor({state:'attached'});
+ await navigation.mouse.move(150,200);
+ await navigation.mouse.move(1050,270,{steps:35});
+ await navigation.waitForTimeout(100);
+ assert.equal(await navigation.locator('.studio-ink').evaluate(el=>{const p=el.getContext('2d').getImageData(0,0,el.width,el.height).data;for(let i=3;i<p.length;i+=4){if(p[i]>0)return true}return false}),true,'liquid ink did not render');
+ await navigation.locator('.hero-machine-link').hover();await navigation.waitForTimeout(300);
+ assert.equal(await navigation.locator('.hero-machine-link').evaluate(el=>el.classList.contains('is-warping')),true);
+ await navigation.locator('.scan-card').click();await navigation.waitForURL('**/invisiscan/');
+ await navigation.goBack();await navigation.locator('.studio-hero').waitFor({state:'visible'});
+ assert.equal(await navigation.locator('#curtain').evaluate(e=>e.hidden),true,'stale transition overlay after browser Back');
+ assert.equal(await navigation.locator('body').getAttribute('aria-busy'),null);
+ assert.equal(await navigation.locator('.studio-ink').count(),1,'duplicate cursor layer');
+ assert.equal(await navigation.locator('.projects .project').count(),3);
+ await navigation.locator('.scan-card').click();await navigation.waitForURL('**/invisiscan/');
+ await navigation.getByText('Back to portfolio').click();await navigation.waitForURL('**/?edition=glass-20261205');
+ assert.equal(await navigation.locator('.studio-hero').isVisible(),true);
+ assert.deepEqual(navErrors,[]);
+ console.log('PASS: liquid ink, hero warp, browser Back, explicit return link, transition reset.');
+ await navigation.close();
  console.log('PASS: 10 project devices, 2 articles, 3 viewport sizes, no overflow, motion control, both easter eggs.');
 }finally{await browser.close()}

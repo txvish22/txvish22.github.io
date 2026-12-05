@@ -2,7 +2,7 @@ name: test portfolio layout
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'studio.css', 'studio.js', 'tests/studio-smoke.mjs', '.github/workflows/studio-test.yml']
+    paths: ['index.html', 'studio.css', 'studio.js', 'studio-glass.css', 'studio-glass.js', 'portfolio-restore.js', 'portfolio-edition.json', 'studio-detail.css', 'studio-detail.js', 'transitions-continuity.js', 'tests/studio-smoke.mjs', '.github/workflows/studio-test.yml']
   workflow_dispatch:
 permissions:
   contents: read

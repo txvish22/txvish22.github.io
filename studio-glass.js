@@ -7,7 +7,7 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),{sin,cos,hypot,PI}=Math;
 let W=1,H=1,raf=0,last=0,t=0,frame=-1,visible=true,hover=false,target=null,points=[],lastMove=-Infinity,energy=0,warp=0;
 const N=45,parts=document.querySelector(".board-components");
 if(parts)for(let i=0;i<64;i++){const el=document.createElement("i");el.style.cssText="left:"+((i*47.13+13)%94)+"%;top:"+((i*71.19+4)%90)+"%;width:"+(3+i%7)+"%;height:"+(3+i*5%9)+"%;--r:"+(i%4*90)+"deg";parts.append(el)}
-const cards=[...document.querySelectorAll(".projects .project,.lab-card")],palettes=["#462a93","#00be00","#3663f4","#00ac00","#473b8f","#3c60ff"];
+const cards=[...document.querySelectorAll(".projects .project,.lab-card")],palettes=["#460093","#006a00","#3620f4","#006a00","#460093","#3620f4"];
 function paused(){return reduce.matches||document.hidden||motion?.getAttribute("aria-pressed")==="true"}
 function fit(){W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);const d=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1800000/(W*H)));canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);points=[];target=null;energy=0;const el=document.querySelector(".instrument-devsill .instrument-display");if(el)el.style.setProperty("--bench-scale",String(el.clientWidth/465))}
 function ribbon(){
