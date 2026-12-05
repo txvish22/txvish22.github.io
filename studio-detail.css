@@ -1,5 +1,23 @@
 
 /* Shared portfolio edition, with project-specific accents and preserved content. */
+.device-handoff{position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;isolation:isolate;color:#161711}
+.device-handoff-fill{position:absolute;inset:-18%;background:var(--handoff-color);clip-path:ellipse(0% 0% at 52% 56%);animation:handoff-fill 650ms cubic-bezier(.23,.79,.26,1) both}
+.device-handoff-type{position:absolute;top:50%;left:50%;width:max-content;font:900 clamp(65px,17vw,260px)/.84 Arial,sans-serif;letter-spacing:-.095em;text-transform:uppercase;transform:translate(-44%,-50%);opacity:0;animation:handoff-type 520ms 100ms cubic-bezier(.23,.79,.26,1) both}
+.device-handoff-object{position:absolute;z-index:2;transform-origin:center;filter:drop-shadow(0 22px 20px #0005)}
+.device-handoff-object>.instrument,.device-handoff-object>.studio-visual-shell{width:100%;height:100%;max-width:none;margin:0}
+.device-handoff-object>.hero-machine{width:100%;height:100%}
+.device-handoff-arrival{animation:handoff-reveal 640ms cubic-bezier(.65,0,.28,1) both}
+.device-handoff-arrival .device-handoff-fill{animation:none;clip-path:none}
+.device-handoff-arrival .device-handoff-type{animation:none;opacity:1;transform:translate(-50%,-50%)}
+@keyframes handoff-fill{55%{clip-path:ellipse(64% 42% at 50% 53%)}to{clip-path:ellipse(86% 83% at 50% 50%)}}
+@keyframes handoff-type{30%{opacity:1}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes handoff-reveal{0%,20%{clip-path:inset(0)}to{clip-path:inset(0 0 100% 0 round 0 0 45% 45%)}}
+@media(prefers-reduced-motion:reduce){.device-handoff{display:none}}
+.studio-detail .studio-detail-stage{position:relative;isolation:isolate}
+.studio-detail .studio-detail-type{position:absolute;inset:0;z-index:-1;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;pointer-events:none;color:#16171112;font:900 clamp(66px,14vw,230px)/.88 Arial,sans-serif;letter-spacing:-.09em;text-transform:uppercase}
+.studio-detail .studio-visual-shell{animation:device-settle 900ms cubic-bezier(.2,.8,.25,1) both}
+@keyframes device-settle{from{opacity:0;translate:0 23px;scale:.92}to{opacity:1;translate:0;scale:1}}
+@media(prefers-reduced-motion:reduce){.studio-detail .studio-visual-shell{animation:none}}
 html{scroll-behavior:smooth}body.studio-detail{--studio-accent:#ffd500;--studio-text:#161711;--studio-muted:#46452e;--studio-border:#24261138;background:var(--studio-accent);color:var(--studio-text);font-family:Arial,Helvetica,sans-serif;isolation:isolate;overflow-x:clip}
 body.studio-detail a:focus-visible,body.studio-detail button:focus-visible{outline:3px solid #171711;outline-offset:4px}
 body.studio-detail .atmosphere{display:none}
