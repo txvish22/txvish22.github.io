@@ -3,6 +3,7 @@
 const KEY="txvish-cinema-continuity",reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const {sin,cos,exp,hypot,PI}=Math,clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)},phase=(x,a,b)=>smooth((x-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t;
 const config={
+devsill:["#0b0f15","#8ce9cd","DEVSILL / LOCAL WORKBENCH"],
 scan:["#0c1b14","#caff9d","LOCAL INSPECTION"],
 "file-integrity":["#101e2b","#87d6f5","FILE INTEGRITY / SHA-256"],
 "network-anomaly":["#101c13","#c9f58a","NETWORK / SYNTHETIC BASELINE"],
@@ -13,7 +14,7 @@ scan:["#0c1b14","#caff9d","LOCAL INSPECTION"],
 "lan-party":["#251821","#ffadc9","LOCAL CHAT / SAMPLE ROOM"],
 notes:["#181b20","#ffbd96","ENGINEERING NOTES"],
 about:["#15171b","#ffad79","DEVELOPER PROFILE"]};
-function kindFor(path){return path==="/invisiscan/"?"scan":path==="/about/"?"about":path.startsWith("/writing/")?"notes":path.startsWith("/projects/")?path.split("/")[2]:null}
+function kindFor(path){return path==="/devsill/"?"devsill":path==="/invisiscan/"?"scan":path==="/about/"?"about":path.startsWith("/writing/")?"notes":path.startsWith("/projects/")?path.split("/")[2]:null}
 function canvas(parent,cls){const el=document.createElement("canvas");el.className=cls;el.setAttribute("aria-hidden","true");parent.append(el);return el}
 function fit(el){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),d=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2400000/(w*h)));el.width=Math.round(w*d);el.height=Math.round(h*d);const c=el.getContext("2d");if(!c)throw Error("canvas unsupported");c.setTransform(d,0,0,d,0,0);return {c,w,h}}
 function draw(c,W,H,id,p,q,title="",time=0){
@@ -88,6 +89,42 @@ function draw(c,W,H,id,p,q,title="",time=0){
  const rows=[];let row="";for(const word of (title||"Engineering notes").split(/\s+/)){if(row&&row.length+word.length+1>36){rows.push(row);row=word}else row+=(row?" ":"")+word}if(row)rows.push(row);
  let n=Math.floor(rows.join("").length*writing),px=x+72,py=y+102;for(let i=0;i<rows.length;i++){const s=rows[i].slice(0,Math.max(0,n));text(s,x+72,y+102+i*43,28,ink,"left",1,"Georgia,serif");if(s){c.font="600 28px Georgia,serif";px=x+72+c.measureText(s).width;py=y+102+i*43}n-=rows[i].length}
  if(writing<1){c.save();c.translate(px+3,py+13);c.rotate(-.72);rect(0,-4,88,8,"#f2a87d",null,3);path([[-12,0],[0,-4],[0,4]],"#f2a87d",2);c.restore()}line(x+72,y+245,x+72+(pw-140)*phase(p,.74,.95),y+245,A,2);c.restore();break}
+
+ case "devsill":{
+ const boot=phase(p,0,.24),type=phase(p,.19,.48),select=phase(p,.45,.62),format=phase(p,.60,.91);
+ const panelW=Math.min(w-50,920),panelH=Math.min(h-65,490),px=X-panelW/2,py=Y-panelH/2+mix(32,0,boot),rail=54,side=Math.min(195,panelW*.24),ex=px+rail+side;
+ // Build a workspace, type a real command, then format a sample document.
+ rect(px,py,panelW,panelH,"#0e151f","#455a69",12,boot);
+ rect(px,py,panelW,36,"#1d2936",null,8,boot);
+ for(let i=0;i<3;i++)circle(px+18+i*15,py+18,4,["#e38c81","#d9b77d","#89c7a5"][i],null,1,boot);
+ text("devsill / workspace",X,py+18,13,"#b7c8d2","center",boot);
+ rect(px,py+36,rail,panelH-36,"#131f2b",null,0,boot);
+ rect(px+rail,py+36,side,panelH-36,"#172633",null,0,boot);
+ for(let i=0;i<4;i++)rect(px+17,py+60+i*45,20,20,null,i===0?A:"#718796",4,boot);
+ text("DEVSILL: TOOLKIT",px+rail+12,py+59,11,A,"left",boot);
+ const tools=["Text & data","Git history","HTTP client","Workspace","Extensions"];
+ for(let i=0;i<tools.length;i++){if(i===0)rect(px+rail+7,py+75,side-14,31,"#28473f",null,4,boot);text(tools[i],px+rail+15,py+90+i*36,13,i===0?A:"#9aafbb","left",boot)}
+ rect(ex,py+36,panelW-rail-side,33,"#1b2835",null,0,boot);line(ex,py+37,ex+155,py+37,A,2,boot);
+ text("sample.json",ex+15,py+53,13,ink,"left",boot);
+ const code=format>.3?["{","  \"tool\": \"Devsill\",","  \"offline\": true","}"]:['{"tool":"Devsill",','"offline":true}'];
+ for(let i=0;i<code.length;i++){text(String(i+1),ex+15,py+110+i*32,12,"#6b8396","left",boot);const n=format>.3?Math.floor(phase(format,.3+i*.09,.7+i*.09)*code[i].length):code[i].length;text(code[i].slice(0,n),ex+42,py+110+i*32,18,A,"left",boot)}
+ const outY=py+panelH-85;line(ex,outY,px+panelW,outY,"#30434f",1,boot);text("OUTPUT",ex+15,outY+20,11,"#a1b2bf","left",boot);
+ if(format>.65)text("✓ JSON formatted locally",ex+15,outY+48,15,A,"left",phase(format,.65,.95));
+ if(p<.83){
+ const pw=Math.min(panelW-45,650),ph=125,xx=X-pw/2,yy=py+mix(-120,51,boot)-phase(p,.70,.83)*170;
+ rect(xx,yy,pw,ph,"#263846","#58776e",8,1);rect(xx+12,yy+12,pw-24,37,"#101e28",A,4);
+ const query="format json";text("› "+query.slice(0,Math.floor(type*query.length))+(type<1?"▏":""),xx+26,yy+30,18,ink);
+ rect(xx+12,yy+58,pw-24,33,select>.3?"#427568":"#344c5b",null,4);
+ text("Devsill: Open text and data workbench",xx+24,yy+75,15,ink);
+ text("Format JSON  /  Enter",xx+25,yy+106,12,A);
+ }
+ if(q>0){
+ // Reveal the live site through expanding editor panes, rather than fading.
+ c.globalCompositeOperation="destination-out";c.globalAlpha=1;c.fillStyle="#000";
+ const opening=phase(q,0,1)*w;c.fillRect(X-opening/2,0,opening,h);
+ c.globalCompositeOperation="source-over";
+ }
+ break}
  case "about":{
  const lines=["> loading developer profile","software / robotics / music","open source / independent projects","txvish22"],b=phase(p,.01,.24);rect(mix(X-370,28,Q),mix(h+20,Y-164,b),mix(740,w-56,Q),mix(328,h-80,Q),"#181b20",A,8,D);
  for(let i=0;i<4;i++){const n=Math.floor(clamp((p-.16-i*.17)/.23)*lines[i].length);text(lines[i].slice(0,n),mix(X-340,58,Q),mix(Y-100+i*60,70+i*35,Q),i===3?38:18,A,"left",D)}break}
@@ -102,7 +139,7 @@ function outgoing(curtain,link,id,done){
  curtain.className="curtain cinema-stage";curtain.hidden=false;
  const el=canvas(curtain,""),f=fit(el),r=link.getBoundingClientRect(),x=Math.max(0,Math.min(f.w,r.left+r.width/2)),y=Math.max(0,Math.min(f.h,r.top+r.height/2));
  const anim=curtain.animate([{clipPath:"circle(0px at "+x+"px "+y+"px)"},{clipPath:"circle("+hypot(f.w,f.h)+"px at "+x+"px "+y+"px)"}],{duration:280,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
- let start=null,raf=0,finished=false,timer=0;const duration=id==="scan"?1550:id==="notes"?1800:1450;
+ let start=null,raf=0,finished=false,timer=0;const duration=id==="scan"?1550:id==="notes"?1800:id==="devsill"?1650:1450;
  function finish(){if(finished)return;finished=true;clearTimeout(timer);cancelAnimationFrame(raf);try{sessionStorage.removeItem("txvish-project-transition");sessionStorage.setItem(KEY,JSON.stringify({id,path,title,at:Date.now()}))}catch{}done()}
  cleanup=()=>{finished=true;clearTimeout(timer);cancelAnimationFrame(raf);anim.cancel()};
  function step(now){if(finished)return;if(start===null)start=now;const p=clamp((now-start)/duration);try{draw(f.c,f.w,f.h,id,p,0,title,1.6*p)}catch{finish();return}if(p===1)finish();else raf=requestAnimationFrame(step)}
@@ -112,12 +149,12 @@ function arrival(){
  const root=document.documentElement,clear=()=>root.classList.remove("cinema-pending");
  let m;try{m=JSON.parse(sessionStorage.getItem(KEY)||"null");if(!m||m.path!==location.pathname||kindFor(m.path)!==m.id||!config[m.id]||Date.now()-m.at>20000||Date.now()<m.at){clear();return}sessionStorage.removeItem(KEY)}catch{clear();return}
  if(reduce.matches){clear();return}
- const id=m.id;root.dataset.cinema=id;const el=canvas(document.body,"cinema-canvas"+(id==="scan"?" cinema-lens":""));let f=fit(el),start=null,raf=0,finished=false,last=0,clock=1.6,previous=0;
- const blocks=id==="scan"?[]:Array.from(document.querySelectorAll(id==="notes"?"header, main article > *, footer":"header, .hero > *, .stats, main .section, footer")).filter(x=>x.getBoundingClientRect().top<innerHeight+150);
+ const id=m.id;root.dataset.cinema=id;const el=canvas(document.body,"cinema-canvas"+((id==="scan"||id==="devsill")?" cinema-lens":""));let f=fit(el),start=null,raf=0,finished=false,last=0,clock=1.6,previous=0;
+ const blocks=(id==="scan"||id==="devsill")?[]:Array.from(document.querySelectorAll(id==="notes"?"header, main article > *, footer":"header, .hero > *, .stats, main .section, footer")).filter(x=>x.getBoundingClientRect().top<innerHeight+150);
  const duration=1300;
  for(let i=0;i<blocks.length;i++){blocks[i].classList.add("cinema-content");blocks[i].style.setProperty("--entry-delay",Math.min(260,70*i)+"ms")}
  draw(f.c,f.w,f.h,id,1,0,m.title,1.6);root.classList.add("cinema-active");clear();
- function finalize(){if(finished)return;finished=true;root.classList.remove("cinema-active");for(const e of blocks){e.classList.remove("cinema-content");e.style.removeProperty("--entry-delay")}if(id==="scan"||id==="notes")el.remove();else draw(f.c,f.w,f.h,id,1,1,m.title,clock)}
+ function finalize(){if(finished)return;finished=true;root.classList.remove("cinema-active");for(const e of blocks){e.classList.remove("cinema-content");e.style.removeProperty("--entry-delay")}if(id==="scan"||id==="notes"||id==="devsill")el.remove();else draw(f.c,f.w,f.h,id,1,1,m.title,clock)}
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;finalize();el.remove();clear()}
  function step(now){raf=0;if(reduce.matches){stop();return}if(document.hidden){finalize();return}if(start===null)start=now;const q=clamp((now-start)/duration);
  if(!finished){clock=1.6+(now-start)/1000;try{draw(f.c,f.w,f.h,id,1,q,m.title,clock)}catch{stop();return}if(q===1)finalize()}
