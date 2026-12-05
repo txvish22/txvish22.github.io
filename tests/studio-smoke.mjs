@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
 const base='http://127.0.0.1:8765/';
 try{
  await mkdir('studio-preview',{recursive:true});
@@ -50,5 +50,16 @@ try{
  assert.deepEqual(navErrors,[]);
  console.log('PASS: liquid ink, hero warp, browser Back, explicit return link, transition reset.');
  await navigation.close();
+ const history=await browser.newPage({reducedMotion:'reduce'});
+ await history.goto(base+'#lab');
+ await history.locator('a[href="/projects/file-integrity/"]').first().click();
+ await history.waitForURL('**/projects/file-integrity/');
+ await history.route(base+'portfolio-edition.json',route=>route.fulfill({json:{edition:'test-new-edition'}}));
+ await history.goBack();
+ await history.waitForURL('**/?edition=test-new-edition#lab');
+ assert.equal(await history.locator('.studio-hero').isVisible(),true);
+ assert.equal(await history.locator('#curtain').evaluate(el=>el.hidden),true);
+ await history.close();
+ console.log('PASS: stale home history entry upgrades to the deployed edition and preserves its section.');
  console.log('PASS: 10 project devices, 2 articles, 3 viewport sizes, no overflow, motion control, both easter eggs.');
 }finally{await browser.close()}
