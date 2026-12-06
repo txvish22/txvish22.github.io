@@ -1,0 +1,17 @@
+/* Homepage rendering budget: preserve the original layout and artwork. */
+body.portfolio .studio-ink{mix-blend-mode:normal;opacity:.8}
+body.portfolio .hero-machine,body.portfolio .instrument{will-change:auto}
+body.portfolio .hero-machine-link.is-warping .hero-machine{filter:none!important}
+body.portfolio .statement-visual span{animation:none;filter:none}
+body.portfolio .machine-scanline{animation:none}
+body.portfolio .profile-orb i{animation:none}
+body.portfolio .machine-face:after,body.portfolio .instrument-face:after{mix-blend-mode:normal}
+body.portfolio .scan-card .lens{backdrop-filter:none}
+body.portfolio .before-reveal{opacity:1!important;transform:none!important}
+body.portfolio .lab-card,body.portfolio .project{content-visibility:auto;contain-intrinsic-size:auto 440px}
+@media(hover:none),(pointer:coarse){
+ body.portfolio .studio-ink{display:none}
+ body.portfolio .hero-machine,body.portfolio .instrument{transition:none!important}
+ body.portfolio .project:hover .editor,body.portfolio .project:hover .world{transform:none}
+ body.portfolio .lab-card:hover{transform:none}
+}

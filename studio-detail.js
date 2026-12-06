@@ -2,6 +2,7 @@
 "use strict";
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const home=document.body.classList.contains("portfolio");
+const fine=matchMedia("(hover:hover) and (pointer:fine)");
 const section=location.pathname.split("/")[1];
 if(!home){
  const destinations={projects:"#lab",writing:"#writing",devsill:"#work",invisiscan:"#work",pixel:"#work"};
@@ -78,7 +79,7 @@ function device(source,stage){
  mount.animate([
   {transform:"translate(0,0) scale(1)"},
   {transform:`translate(${innerWidth/2-rect.left-rect.width/2}px,${innerHeight*.56-rect.top-rect.height/2}px) scale(${scale})`},
- ],{duration:680,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+ ],{duration:210,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
 }
 addEventListener("pagehide",clear);
 addEventListener("pageshow",event=>{if(event.persisted)clear()});
@@ -87,7 +88,7 @@ try{
  if(arrival)sessionStorage.removeItem(key);
  if(!reduced.matches&&arrival?.path===location.pathname&&Date.now()-arrival.at<5000){
   overlay(arrival.name,arrival.color).classList.add("device-handoff-arrival");
-  timer=setTimeout(clear,650);
+  timer=setTimeout(clear,300);
  }
 }catch{}
 document.addEventListener("click",event=>{
@@ -97,7 +98,8 @@ document.addEventListener("click",event=>{
  const url=new URL(link.href);
  if(url.origin!==location.origin||url.pathname===location.pathname||
   !/^\/(?:$|(?:about|devsill|pixel|invisiscan|projects|writing|unbuilt)\/)/.test(url.pathname))return;
- if(stage){event.preventDefault();return}
+ if(!fine.matches||!Element.prototype.animate)return;
+ if(stage){clear();location.assign(url.href);event.preventDefault();return}
  event.preventDefault();
  const name=title(url.pathname,link);
  const color=colors[url.pathname.split("/")[1]]||"#ffd500";
@@ -105,7 +107,7 @@ document.addEventListener("click",event=>{
  timer=setTimeout(()=>{
   try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,name,color,at:Date.now()}))}catch{}
   location.assign(url.href);
- },690);
+ },230);
 });
 if(reduced.matches||!matchMedia("(pointer:fine)").matches)return;
 for(const el of document.querySelectorAll(".studio-visual-shell")){

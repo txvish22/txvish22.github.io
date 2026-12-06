@@ -16,6 +16,7 @@ const ctx=field.getContext("2d",{alpha:false}),tc=trail.getContext("2d");
 if(!ctx||!tc)return;
 const toggle=document.querySelector(".motion-toggle");
 const COUNT=36;
+const home=document.body.classList.contains("portfolio");
 let w=1,h=1,fw=1,fh=1,dpr=1,pixels;
 let userPaused=false,frame=0,previous=0,lastField=-1,clock=0,painted=false;
 let target=null,nodes=[],energy=0,lastMove=-Infinity,vx=0,vy=0;
@@ -159,7 +160,7 @@ function tick(now){
 }
 function sync(){
   if(frame)cancelAnimationFrame(frame);frame=0;previous=0;
-  if(paused()||document.hidden){resetTrail()}else frame=requestAnimationFrame(tick);
+  if(paused()||document.hidden){resetTrail()}else if(!home)frame=requestAnimationFrame(tick);
   layer.classList.toggle("motion-paused",paused()||document.hidden);
   toggle?.setAttribute("aria-pressed",String(paused()));
   if(toggle)toggle.title=reduced.matches?"Reduced motion is enabled":paused()?"Resume background motion":"Pause background motion";
@@ -168,7 +169,7 @@ toggle?.addEventListener("click",()=>{userPaused=!userPaused;sync()});
 reduced.addEventListener?.("change",sync);
 fine.addEventListener?.("change",resetTrail);
 addEventListener("pointermove",e=>{
-  if(paused()||!fine.matches||e.pointerType==="touch")return;
+  if(home||paused()||!fine.matches||e.pointerType==="touch")return;
   const p={x:e.clientX,y:e.clientY};
   if(!target){nodes=Array.from({length:COUNT},()=>({...p}));vx=vy=0}
   target=p;lastMove=performance.now();
@@ -180,5 +181,6 @@ document.addEventListener("visibilitychange",sync);
 addEventListener("pagehide",()=>{if(frame)cancelAnimationFrame(frame);frame=0;resetTrail()});
 addEventListener("pageshow",sync);
 resize();sync();
+if(home){trail.style.display="none";stars.style.display="none";}
 if(!reduced.matches&&"IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.remove("before-reveal");observer.unobserve(e.target)}},{threshold:.08});document.querySelectorAll("body.portfolio .section,body.portfolio .profile-strip,body.profile .section").forEach(el=>{if(el.getBoundingClientRect().top>innerHeight+60){el.dataset.reveal="";el.classList.add("before-reveal");observer.observe(el)}});addEventListener("pageshow",e=>{if(e.persisted)document.querySelectorAll(".before-reveal").forEach(el=>el.classList.remove("before-reveal"))})}
 })();
