@@ -103,11 +103,11 @@ document.addEventListener("click",event=>{
  event.preventDefault();
  const name=title(url.pathname,link);
  const color=colors[url.pathname.split("/")[1]]||"#ffd500";
- device(link.querySelector(".instrument,.hero-machine")||(home?null:document.querySelector(".studio-visual-shell")),overlay(name,color));
+ if(home){overlay(name,color)}else{device(link.querySelector(".instrument,.hero-machine")||document.querySelector(".studio-visual-shell"),overlay(name,color));}
  timer=setTimeout(()=>{
   try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,name,color,at:Date.now()}))}catch{}
   location.assign(url.href);
- },230);
+ },home?120:230);
 });
 if(reduced.matches||!matchMedia("(pointer:fine)").matches)return;
 for(const el of document.querySelectorAll(".studio-visual-shell")){

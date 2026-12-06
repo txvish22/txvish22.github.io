@@ -15,3 +15,13 @@ body.portfolio .lab-card,body.portfolio .project{content-visibility:auto;contain
  body.portfolio .project:hover .editor,body.portfolio .project:hover .world{transform:none}
  body.portfolio .lab-card:hover{transform:none}
 }
+
+/* Static compositing on the home page; no costly full-screen blend or blur. */
+body.portfolio .studio-ink{mix-blend-mode:normal!important;opacity:.48;pointer-events:none!important}
+body.portfolio .hero-machine,body.portfolio .instrument{will-change:auto!important}
+body.portfolio .machine-face:after,body.portfolio .instrument-face:after{mix-blend-mode:normal!important}
+body.portfolio .hero-machine-link.is-warping .hero-machine{filter:none!important}
+body.portfolio .atmosphere,body.portfolio .studio-hero{contain:paint}
+body.portfolio .statement-visual span,body.portfolio .profile-orb i,body.portfolio .machine-scanline{animation:none!important}
+body.portfolio .lab-card{contain-intrinsic-size:auto 330px}
+@media (hover:none),(pointer:coarse){body.portfolio .studio-ink{display:none!important}body.portfolio .hero-machine,body.portfolio .instrument{transform:none!important;transition:none!important}body.portfolio .devsill-workbench{transform:none!important}}

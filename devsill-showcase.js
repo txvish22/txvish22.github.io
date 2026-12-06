@@ -24,7 +24,9 @@ function render(t,staticMode=false){
  if(stage==="running"){output.textContent="Running "+s.operation+"…";status.textContent="● Processing"}
  if(stage==="done"){const result=s.run(s.input);lines(index===1?s.input:result);output.textContent=index===1?result:"✓ "+(index===0?"JSON formatted locally":"Lines sorted locally");status.textContent="● Completed locally"}
 }
-function allowed(){return visible&&!motion.matches&&!document.hidden&&toggle?.getAttribute("aria-pressed")!=="true"}
+let interacting=false;
+function allowed(){return interacting&&visible&&!motion.matches&&!document.hidden&&toggle?.getAttribute("aria-pressed")!=="true"}
+card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){interacting=true;sync()}});card.addEventListener("pointerleave",()=>{interacting=false;sync()});card.addEventListener("focusin",()=>{interacting=true;sync()});card.addEventListener("focusout",()=>{interacting=false;sync()});
 function tick(now){raf=0;if(!allowed()){last=null;return}if(last!==null&&now-last<80){raf=requestAnimationFrame(tick);return}if(last!==null)elapsed=(elapsed+Math.min(150,now-last))%(cycle*scenarios.length);last=now;render(elapsed);raf=requestAnimationFrame(tick)}
 function sync(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;if(motion.matches){render(0,true);return}if(allowed())raf=requestAnimationFrame(tick)}
 render(0,true);
