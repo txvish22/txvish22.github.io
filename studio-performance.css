@@ -1,5 +1,5 @@
 /* Homepage rendering budget: preserve the original layout and artwork. */
-body.portfolio .studio-ink{mix-blend-mode:normal;opacity:.8}
+
 body.portfolio .hero-machine,body.portfolio .instrument{will-change:auto}
 body.portfolio .hero-machine-link.is-warping .hero-machine{filter:none!important}
 body.portfolio .statement-visual span{animation:none;filter:none}
@@ -17,7 +17,7 @@ body.portfolio .lab-card,body.portfolio .project{content-visibility:auto;contain
 }
 
 /* Static compositing on the home page; no costly full-screen blend or blur. */
-body.portfolio .studio-ink{mix-blend-mode:normal!important;opacity:.48;pointer-events:none!important}
+body.portfolio .studio-ink{mix-blend-mode:difference!important;opacity:1;pointer-events:none!important}
 body.portfolio .hero-machine,body.portfolio .instrument{will-change:auto!important}
 body.portfolio .machine-face:after,body.portfolio .instrument-face:after{mix-blend-mode:normal!important}
 body.portfolio .hero-machine-link.is-warping .hero-machine{filter:none!important}

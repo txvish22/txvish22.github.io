@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const EDITION="perf-20261206b";
+const EDITION="liquid-20261207";
 async function restore(e){
  if(location.pathname!=="/")return;
  const nav=performance.getEntriesByType("navigation")[0];
