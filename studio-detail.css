@@ -126,7 +126,7 @@ body.portfolio .hero-action:not(.secondary){
 body.studio-detail .catalogue-shell :is(a,button).secondary{--glass-surface:linear-gradient(155deg,#43524a,#18271d);--glass-label:var(--glass-light);--glass-edge:#a9c4b88a}
 body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill),
 body.studio-detail :is(a,button):is(.primary,.secondary):not(.workspace *,dialog *){
-  background:var(--glass-surface);border-color:var(--glass-edge);border-radius:999px;
+  background:var(--glass-surface)!important;border-color:var(--glass-edge);border-radius:999px;
 }
 body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill):focus-visible,
 body.studio-detail :is(a,button):is(.primary,.secondary):focus-visible{
