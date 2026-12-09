@@ -52,7 +52,10 @@ try{
  assert.equal(await navigation.locator('.studio-ink').evaluate(el=>{const p=el.getContext('2d').getImageData(0,0,el.width,el.height).data;for(let i=3;i<p.length;i+=4){if(p[i]>0)return true}return false}),true,'liquid ink did not render');
  await navigation.locator('.hero-machine-link').hover();await navigation.waitForTimeout(300);
  assert.equal(await navigation.locator('.hero-machine-link').evaluate(el=>el.classList.contains('is-warping')),true);
- await navigation.locator('.scan-card').click();await navigation.waitForURL('**/invisiscan/');
+ await navigation.locator('.scan-card').click();
+ await navigation.locator('canvas.device-handoff-ink').waitFor({state:'attached'});
+ assert.equal(await navigation.locator('.device-handoff-object .instrument').count(),1);
+ await navigation.waitForURL('**/invisiscan/');
  await navigation.goBack();await navigation.locator('.studio-hero').waitFor({state:'visible'});
  assert.equal(await navigation.locator('#curtain').evaluate(e=>e.hidden),true,'stale transition overlay after browser Back');
  assert.equal(await navigation.locator('body').getAttribute('aria-busy'),null);
