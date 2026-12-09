@@ -44,7 +44,7 @@ body.studio-detail .features,body.studio-detail .grid{gap:0}
 body.studio-detail .features>div,body.studio-detail .tile{background:#ffffff19;border:1px solid var(--studio-border);border-radius:0;padding:24px;min-height:105px;color:#161711}
 body.studio-detail .features span{color:#373c25}
 body.studio-detail footer{border-color:var(--studio-border);color:#41432d}
-body.studio-detail footer a,body.studio-detail .section a:not(.btn):not(.project){color:#161711;text-underline-offset:3px}
+body.studio-detail :is(footer,.section) a:where(:not(.btn,.button,.primary,.secondary,.project,.studio-back,.small-install)){color:#161711;text-underline-offset:3px}
 body.studio-detail .studio-visual-shell{position:relative;min-width:0;padding:13px 13px 22px;border:2px solid #e4ddbd;border-radius:19px;background:linear-gradient(135deg,#ede3bf,#3a403b 8%,#101815 23%,#838879 42%,#252f28 57%,#b6b7a0 79%,#282c26 95%);box-shadow:inset 0 0 0 3px #111713,inset 0 0 0 6px #bcba9b77,12px 24px 35px #1d221d35;transform:perspective(1000px) rotateY(var(--view-y,-6deg)) rotateX(var(--view-x,3deg)) rotateZ(var(--view-z,1deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 body.studio-detail .studio-visual-shell:after{content:"";display:block;height:14px;margin:13px 8px 0;border:1px solid #b8b5a4;border-radius:4px;background:repeating-linear-gradient(90deg,#101812 0 3px,#8c8c77 3px 6px);box-shadow:inset 0 2px 4px #0008}
 body.studio-detail .studio-visual-shell .visual,body.studio-detail .studio-visual-shell .panel{border:2px solid #c4c9bb;border-radius:8px;background:var(--project-bg,#111b19);color:#eef5eb;box-shadow:0 0 0 2px #151915;overflow:hidden}
@@ -97,3 +97,58 @@ body.studio-detail.devsill-edition .steps article{border-color:#233b2544}
 @media(max-width:850px){body.studio-detail .hero{gap:25px;grid-template-columns:1fr}body.studio-detail .studio-visual-shell{max-width:700px;transform:none}body.studio-detail.devsill-edition .hero{grid-template-columns:1fr}body.studio-detail .wrap,body.studio-detail>main,body.studio-detail>header,body.studio-detail>footer{padding-inline:20px}}
 @media(max-width:480px){body.studio-detail h1{font-size:clamp(42px,11vw,61px)}body.studio-detail .hero{padding-block:35px 45px}body.studio-detail .features{grid-template-columns:1fr}body.studio-detail .studio-visual-shell{padding:9px 9px 16px}.studio-detail .studio-visual-shell .visual{height:205px}}
 @media(prefers-reduced-motion:reduce){body.studio-detail .studio-visual-shell{transform:none!important;transition:none!important}}
+
+/* Tinted glass on controls, with a solid ink layer for labels. */
+body:is(.studio-detail,.portfolio,.unbuilt-edition){
+  --glass-ink:#172019;
+  --glass-light:#f5fff0;
+  --glass-ease:cubic-bezier(.2,.75,.22,1);
+}
+body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill),
+body.studio-detail :is(a,button):is(.primary,.secondary):not(.workspace *,dialog *){
+  --glass-label:var(--glass-ink);
+  --glass-surface:linear-gradient(155deg,#ffffffe0,#fff8 45%,#eaf8e06b);
+  --glass-edge:#34493266;
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;
+  box-sizing:border-box;min-height:44px;max-width:100%;padding:.6em 1.15em;
+  border:1px solid var(--glass-edge);border-radius:999px;
+  background:var(--glass-surface);color:var(--glass-label)!important;
+  box-shadow:inset 0 1px 0 #fffd,inset 0 -1px 0 #1d2d211f,0 2px 6px #142a1829;
+  line-height:1.25;text-align:center;text-decoration:none;white-space:normal;
+  transition:transform 270ms var(--glass-ease),box-shadow 240ms ease;
+}
+body.studio-detail :is(.button,.btn.primary,a.primary,button.primary):not(.workspace *,dialog *),
+body.portfolio .hero-action:not(.secondary){
+  --glass-label:var(--glass-light);
+  --glass-surface:linear-gradient(155deg,#43524a,#202d24 48%,#142019);
+  --glass-edge:#152119;
+}
+body.studio-detail .catalogue-shell .secondary{--glass-surface:linear-gradient(155deg,#43524a,#18271d);--glass-label:var(--glass-light);--glass-edge:#a9c4b88a}
+body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill),
+body.studio-detail :is(a,button):is(.primary,.secondary):not(.workspace *,dialog *){
+  background:var(--glass-surface);border-color:var(--glass-edge);border-radius:999px;
+}
+body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill):focus-visible,
+body.studio-detail :is(a,button):is(.primary,.secondary):focus-visible{
+  outline:2px solid #152319;outline-offset:3px;box-shadow:0 0 0 3px #fff;
+}
+@media(hover:hover) and (pointer:fine){
+  body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill):hover,
+  body.studio-detail :is(a,button):is(.primary,.secondary):not(.workspace *,dialog *):hover{
+    background:var(--glass-surface);text-decoration:none;transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 #fffd,inset 0 -1px 0 #1d2d2138,0 6px 12px #142a183c;
+  }
+}
+body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill):active,
+body.studio-detail :is(a,button):is(.primary,.secondary):not(.workspace *,dialog *):active{transform:scale(.97);transition-duration:100ms}
+.device-handoff-fill{animation:fluid-cover 260ms cubic-bezier(.3,.7,.24,1) both;transform-origin:50% 60%}
+.device-handoff-type{animation:handoff-type 220ms 25ms var(--glass-ease,cubic-bezier(.2,.75,.22,1)) both}
+.device-handoff-arrival{animation:fluid-reveal 340ms cubic-bezier(.44,0,.25,1) both}
+.device-handoff-arrival .device-handoff-fill,.device-handoff-arrival .device-handoff-type{animation:none}
+@keyframes fluid-cover{from{transform:translateY(105%) scaleY(.9);clip-path:inset(0 round 45% 45% 0 0)}to{transform:translateY(0) scaleY(1);clip-path:inset(0 round 0)}}
+@keyframes fluid-reveal{from{transform:translateY(0)}to{transform:translateY(-105%)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body:is(.studio-detail,.portfolio,.unbuilt-edition) :is(.studio-back,.button,.btn,.hero-action,.small-install,.pill):is(:hover,:active,:focus-visible),
+  body.studio-detail :is(a,button):is(.primary,.secondary):not(.workspace *,dialog *){transform:none;transition:none}
+}

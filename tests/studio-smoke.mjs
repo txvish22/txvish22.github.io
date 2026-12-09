@@ -24,6 +24,20 @@ try{
   await page.close();
  }
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+ await page.goto(base+'about/');
+ const aboutAction=page.locator('a.button').first();
+ const paint=await aboutAction.evaluate(el=>({ink:getComputedStyle(el).color,surface:getComputedStyle(el).backgroundImage}));
+ assert.equal(paint.ink,'rgb(245, 255, 240)','About must have a light label on its dark glass button');
+ assert.match(paint.surface,/linear-gradient/);
+ assert.ok((await aboutAction.boundingBox()).height>=44);
+ assert.equal(await page.locator('.studio-back').getAttribute('href'),'/');
+ // Exercise the shared styles with the class structure used by the separately deployed Devsill site.
+ await page.route(base+'devsill/',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><link rel="stylesheet" href="/studio-detail.css"><body class="studio-detail devsill-edition"><section class="section"><a class="primary" href="#install">Install in VS Code</a></section><div class="catalogue-shell"><button class="secondary">More results</button></div></body>'}));
+ await page.goto(base+'devsill/');
+ for(const action of await page.locator('.primary,.catalogue-shell .secondary').all()){
+  assert.equal(await action.evaluate(el=>getComputedStyle(el).color),'rgb(245, 255, 240)');
+  assert.match(await action.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
+ }
  await page.goto(base);await page.keyboard.type('unbuilt');await page.waitForURL('**/unbuilt/');assert.equal(await page.locator('h1').textContent(),'UNBUILT');
 
  const navigation=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
