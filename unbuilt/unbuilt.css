@@ -2,10 +2,11 @@
 body.arriving .hero-center{animation:land 1.4s var(--ease) both}@keyframes land{from{transform:scale(1.16);filter:blur(14px);opacity:0}to{transform:none;filter:none;opacity:1}}.reveal-ready .reveal{opacity:0;transform:translateY(25px);transition:transform .95s var(--ease),opacity .8s ease}.reveal-ready .reveal.seen{opacity:1;transform:none}
 @media(max-width:700px){header{padding:17px 16px}.edition{display:none}nav{gap:6px}nav button{font-size:11px}.hero{min-height:580px;height:100svh;max-height:850px}.hero h1{font-size:17vw}.hero-bottom{left:17px;right:17px;bottom:24px;align-items:start;flex-direction:column;gap:12px}.coordinates{display:none}.hero-bottom p{font-size:12px}.hero-bottom .pill{padding:11px 16px}.statement{grid-template-columns:1fr;gap:15px}.statement p{margin:0 0 10px}.desk{grid-template-columns:1fr}.paper{border-left:0;border-top:1px solid #bbb}.idea-head{margin-bottom:24px}footer{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal-ready .reveal{opacity:1;transform:none}}
-:root:has(.unbuilt-edition){background:#ffd500;color-scheme:light;--ink:#171711;--muted:#46452e;--line:#27251544}
-.unbuilt-edition .hero,.unbuilt-edition .statement,.unbuilt-edition .outro{background:#ffd500;color:#171711}
-.unbuilt-edition .hero h1{font-weight:900;color:#171711}
-.unbuilt-edition .hero .eyebrow,.unbuilt-edition .under,.unbuilt-edition .hero-bottom p,.unbuilt-edition .coordinates,.unbuilt-edition nav button,.unbuilt-edition .mark span,.unbuilt-edition .edition,.unbuilt-edition .statement p{color:#39351b}
-.unbuilt-edition .statement h2,.unbuilt-edition .idea h2,.unbuilt-edition .outro h2{font-weight:800}
-.unbuilt-edition .idea{background:#f3ecda}
-.unbuilt-edition :focus-visible{outline-color:#171711}
+.unbuilt-edition .idea{background:#111;color:#f5f5f3}
+.unbuilt-edition .idea :is(.idea-head p,.privacy){color:#bdbdb9}
+.unbuilt-edition .idea :is(.desk,.paper,.paper pre,.desk select,.desk textarea,.paper button){border-color:#444}
+.unbuilt-edition .idea .paper{background:#191919}
+.unbuilt-edition .idea :is(.paper pre,.desk select,.desk textarea,.paper button){background:#080808;color:#f5f5f3}
+.unbuilt-edition .idea .desk .pill{background:#f5f5f3;color:#111;border-color:#f5f5f3}
+.unbuilt-edition .idea .desk .pill:hover{background:#ddd}
+.unbuilt-edition .idea :focus-visible{outline-color:#fff}
