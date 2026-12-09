@@ -4,7 +4,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const home=document.body.classList.contains("portfolio");
 const fine=matchMedia("(hover:hover) and (pointer:fine)");
 const section=location.pathname.split("/")[1];
-if(!home){
+if(!home&&!document.querySelector(".flagship-back")){
  const destinations={projects:"#lab",writing:"#writing",devsill:"#work",invisiscan:"#work",pixel:"#work"};
  const labels={projects:"Project lab",writing:"Notes"};
  const back=document.createElement("a");
@@ -35,7 +35,7 @@ if(detailHeading){
  detailHero.prepend(band);
  detailHero.classList.add("studio-detail-stage");
 }
-const duration=410;
+const duration=480;
 let stage,timer,inkFrame;
 function clear(){
  clearTimeout(timer);
@@ -61,7 +61,7 @@ function overlay(name,color){
  document.body.append(stage);
  return stage;
 }
-function animateInk(layer,color,arrival,reverse){
+function animateInk(layer,color,arrival,reverse,origin=.5){
  const fill=layer.querySelector(".device-handoff-fill");
  const canvas=document.createElement("canvas");
  const ctx=canvas.getContext("2d");
@@ -74,11 +74,11 @@ function animateInk(layer,color,arrival,reverse){
  layer.prepend(canvas);
  fill.hidden=true;
  ctx.scale(d,d);
- const cell=Math.max(14,Math.min(w,h)/24);
+ const cell=Math.max(15,Math.min(w,h)/19);
  const start=performance.now();
  function paint(now){
   const t=Math.min(1,(now-start)/duration);
-  const progress=t*t*(3-2*t);
+  const progress=1-Math.pow(1-t,2.3);
   ctx.clearRect(0,0,w,h);
   ctx.globalCompositeOperation="source-over";
   ctx.fillStyle=color;
@@ -88,9 +88,9 @@ function animateInk(layer,color,arrival,reverse){
   }
   ctx.save();
   if(reverse){ctx.translate(w,0);ctx.scale(-1,1)}
-  const margin=cell*8+h*.125;
-  const edge=y=>-margin+(w+margin*2)*progress+(y-h/2)*.25+
-   Math.sin(y/cell*.67)*cell*1.15+Math.sin(y/cell*.29+progress*3)*cell*.8;
+  const margin=cell*9+h*.35;
+  const edge=y=>-margin+(w+margin*2)*progress+(y-h*origin)*.31+
+   Math.sin(y/cell*.52-progress*4)*cell*1.3+Math.sin(y/cell*.13+progress*5)*cell*1.6;
   ctx.beginPath();
   ctx.moveTo(-1,-1);
   for(let y=-1;y<=h+5;y+=5)ctx.lineTo(edge(y)-cell*.36,y);
@@ -99,11 +99,11 @@ function animateInk(layer,color,arrival,reverse){
   ctx.fill();
   ctx.beginPath();
   for(let row=0;row<=Math.ceil(h/cell)+1;row++){
-   const y=row*cell;
-   for(let col=0;col<5;col++){
+   for(let col=0;col<6;col++){
     const jitter=Math.sin(row*23.7+col*4.1);
-    const x=edge(y)+col*cell*.77+jitter*cell*.43;
-    const r=cell*(.65-col*.105+jitter*.07);
+    const y=(row+(col%2)*.48+jitter*.16)*cell;
+    const x=edge(y)+col*cell*.78+jitter*cell*.54;
+    const r=cell*(.76-col*.126+jitter*.065);
     ctx.moveTo(x+r,y);
     ctx.arc(x,y,r,0,Math.PI*2);
    }
@@ -145,7 +145,7 @@ try{
  if(!reduced.matches&&arrival?.path===location.pathname&&Date.now()-arrival.at<5000){
   const handoff=overlay(arrival.name,arrival.color);
   handoff.classList.add("device-handoff-arrival");
-  animateInk(handoff,arrival.color,true,arrival.reverse);
+  animateInk(handoff,arrival.color,true,arrival.reverse,arrival.origin);
   timer=setTimeout(clear,duration+20);
  }
 }catch{}
@@ -164,10 +164,13 @@ document.addEventListener("click",event=>{
  const reverse=url.pathname==="/";
  const color=reverse?"#ffd500":colors[url.pathname.split("/")[1]]||"#ffd500";
  const handoff=overlay(name,color);
- animateInk(handoff,color,false,reverse);
- if(fine.matches)device(link.querySelector(".instrument,.hero-machine"),handoff);
+ const rect=link.getBoundingClientRect();
+ const origin=Math.max(0,Math.min(1,(rect.top+rect.height/2)/innerHeight));
+ handoff.classList.toggle("device-handoff-return",reverse);
+ animateInk(handoff,color,false,reverse,origin);
+ if(fine.matches)device(link.querySelector(".instrument,.hero-machine")||(reverse?document.querySelector(".studio-visual-shell"):null),handoff);
  timer=setTimeout(()=>{
-  try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,name,color,reverse,at:Date.now()}))}catch{}
+  try{sessionStorage.setItem(key,JSON.stringify({path:url.pathname,name,color,reverse,origin,at:Date.now()}))}catch{}
   location.assign(url.href);
  },duration+20);
 });
